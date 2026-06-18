@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Done — Chatroom UI 2026 (Premium)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue2:#040ABE; --blue2-dk:#02076E; --blue2-lt:#3A40E0; --blue1:#A9C2E9;
+    --white:#FFFFFF; --rich:#0A0A0A; --grey2:#4C657E; --grey1:#DCE3EA;
+    --grey240:#F0F2F3; --green2:#528D5B; --red2:#CB0000; --yellow:#FFC107;
+    --ink-soft:#1B2A3D; --ink-mid:#5C6B7E;
+    --grad-head:linear-gradient(165deg,#0A11C9 0%,#040ABE 52%,#03086B 100%);
+    --grad-blue:linear-gradient(135deg,#2A30E6 0%,#040ABE 60%,#02076E 100%);
+    --grad-surface:linear-gradient(180deg,#FCFCFE 0%,#F4F6FB 100%);
+    --sh-1:0 1px 2px rgba(13,22,47,.05), 0 2px 10px rgba(13,22,47,.05);
+    --sh-2:0 8px 24px rgba(13,22,47,.10);
+    --sh-blue:0 10px 26px rgba(4,10,190,.30);
+    --hairline:rgba(13,22,47,.07);
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-font-smoothing:antialiased;}
+  body{font-family:'Montserrat',system-ui,sans-serif; color:var(--rich);
+    background:
+      radial-gradient(1100px 640px at 12% -8%, #e8eaff 0%, transparent 58%),
+      radial-gradient(820px 540px at 102% 4%, #e7f6ef 0%, transparent 52%),
+      linear-gradient(180deg,#f3f4f8,#eceef4);
+    padding:40px 20px 52px; min-height:100vh;}
+  h1.page{text-align:center; font-weight:800; font-size:29px; letter-spacing:-.7px; margin-bottom:6px;}
+  p.sub{text-align:center; color:var(--grey2); margin-bottom:28px; font-size:13px; font-weight:500;}
+  .legend{max-width:1060px; margin:0 auto 36px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;}
+  .sw{display:flex; align-items:center; gap:7px; font-size:11px; font-weight:600; color:var(--ink-mid);
+    background:rgba(255,255,255,.78); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.95);
+    box-shadow:var(--sh-1); border-radius:30px; padding:6px 13px;}
+  .dot{width:12px; height:12px; border-radius:5px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);}
+  .rail{display:flex; gap:32px; overflow-x:auto; padding:10px 10px 32px; scroll-snap-type:x proximity;}
+  .rail::-webkit-scrollbar{height:9px;} .rail::-webkit-scrollbar-thumb{background:#c7cfdb; border-radius:6px;}
+  .col{display:flex; flex-direction:column; align-items:center; flex:0 0 auto; scroll-snap-align:center;}
+  .cap{font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:14px; letter-spacing:-.2px;}
+  svg.i{display:block;}
+  /* phone */
+  .phone{width:314px; height:652px; background:var(--white); border-radius:44px;
+    border:11px solid #0a0c14; box-shadow:0 34px 66px rgba(13,22,47,.30), inset 0 0 0 2px #23262f;
+    overflow:hidden; position:relative; display:flex; flex-direction:column;}
+  .phone::before{content:""; position:absolute; top:10px; left:50%; transform:translateX(-50%);
+    width:118px; height:26px; background:#0a0c14; border-radius:0 0 18px 18px; z-index:40;}
+  .statusbar{height:44px; display:flex; align-items:flex-end; justify-content:space-between; padding:0 24px 7px;
+    font-size:13px; font-weight:700; letter-spacing:-.2px; flex:0 0 auto; position:relative; z-index:30;}
+  .statusbar .r{display:flex; gap:6px; align-items:center;}
+  /* headers */
+  .hdr{background:var(--grad-head); color:#fff; padding:13px 16px 15px; display:flex; align-items:center; gap:12px;
+    flex:0 0 auto; position:relative; box-shadow:var(--sh-blue); z-index:20;}
+  .hdr::after{content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:rgba(255,255,255,.10);}
+  .hdr.center{justify-content:center;}
+  .hdr .ttl{font-weight:700; font-size:19px; letter-spacing:-.3px;}
+  .hdr.center .ttl{font-size:20px;}
+  .hb{width:36px; height:36px; border-radius:13px; background:rgba(255,255,255,.14); display:flex;
+    align-items:center; justify-content:center; flex:0 0 auto; cursor:pointer; transition:background .15s;}
+  .hb:hover{background:rgba(255,255,255,.26);}
+  .hdr.center .hb.right{position:absolute; right:16px;}
+  .avatar{width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:13px; color:#fff; flex:0 0 auto; box-shadow:0 3px 8px rgba(0,0,0,.20); position:relative;}
+  .av-ring{box-shadow:0 0 0 2px #fff, 0 0 0 4px rgba(255,255,255,.30);}
+  .av-on::after{content:""; position:absolute; right:-1px; bottom:-1px; width:11px; height:11px; border-radius:50%;
+    background:var(--green2); border:2.5px solid #fff;}
+  .scroll{flex:1 1 auto; overflow-y:auto; background:var(--grad-surface);}
+  .scroll::-webkit-scrollbar{width:0;}
+  /* search pill */
+  .searchpill{margin:13px 16px 4px; height:42px; border-radius:15px; background:#fff; border:1px solid var(--hairline);
+    display:flex; align-items:center; gap:10px; padding:0 14px; color:#90a0b3; font-size:13px; font-weight:500; box-shadow:var(--sh-1);}
+  /* list */
+  .seclabel{font-size:10.5px; font-weight:700; letter-spacing:1.3px; color:#9aa7b6; padding:17px 18px 8px; text-transform:uppercase;}
+  .list{padding:0 6px;}
+  .row{display:flex; gap:13px; padding:13px 12px; align-items:center; position:relative; cursor:pointer; transition:background .15s; border-radius:14px;}
+  .row + .row::before{content:""; position:absolute; top:0; left:65px; right:12px; height:1px; background:var(--hairline);}
+  .row:hover{background:rgba(13,22,47,.025);}
+  .row.unread{padding-left:20px;}
+  .row .udot{width:8px; height:8px; border-radius:50%; background:var(--blue2); position:absolute; left:6px; top:50%; transform:translateY(-50%); box-shadow:0 0 0 3px rgba(4,10,190,.12);}
+  .row .body{flex:1; min-width:0;}
+  .row .name{font-weight:700; font-size:14.5px; display:flex; justify-content:space-between; gap:8px; align-items:baseline; letter-spacing:-.2px;}
+  .row .name .t{font-weight:600; font-size:10.5px; color:#9aa7b6; flex:0 0 auto;}
+  .row.unread .name .t{color:var(--blue2);}
+  .row .job{font-size:11px; color:var(--blue2); font-weight:700; margin:2px 0 3px; letter-spacing:.1px;}
+  .row .prev{font-size:12.5px; color:var(--grey2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.3; font-weight:500;}
+  .row.unread .prev{color:var(--ink-soft); font-weight:600;}
+  .badge{background:var(--grad-blue); color:#fff; font-size:11px; font-weight:700; min-width:21px; height:21px;
+    border-radius:11px; display:inline-flex; align-items:center; justify-content:center; padding:0 6px; box-shadow:var(--sh-blue);}
+  .row .right{display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex:0 0 auto;}
+  .completed{opacity:.6;}
+  .stars{display:inline-flex; gap:1px; vertical-align:-1px;}
+  /* tab bar — floating glass */
+  .tabwrap{flex:0 0 auto; padding:10px 16px 18px; background:linear-gradient(180deg, rgba(252,252,254,0), #f4f6fb 40%);}
+  .tabbar{background:rgba(255,255,255,.86); backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.9);
+    border-radius:27px; height:66px; display:flex; align-items:center; justify-content:space-around;
+    box-shadow:0 12px 30px rgba(13,22,47,.15), inset 0 1px 0 rgba(255,255,255,.6);}
+  .tab{display:flex; flex-direction:column; align-items:center; gap:4px; color:#9aa7b6; font-size:9.5px; font-weight:700;
+    position:relative; padding:7px 5px; transition:color .15s; letter-spacing:.1px;}
+  .tab.active{color:var(--blue2);}
+  .tab .pill{position:absolute; top:1px; width:46px; height:32px; border-radius:15px; background:rgba(4,10,190,.09); z-index:-1;}
+  .tab .tbadge{position:absolute; top:-1px; right:4px; background:var(--grad-blue); color:#fff; font-size:9px; font-weight:800;
+    min-width:17px; height:17px; border-radius:9px; display:flex; align-items:center; justify-content:center; padding:0 4px;
+    box-shadow:0 2px 7px rgba(4,10,190,.45); border:1.5px solid #fff;}
+  /* thread */
+  .subhead{background:var(--grad-head); color:#fff; padding:0 16px 14px; display:flex; align-items:center; gap:12px; flex:0 0 auto;
+    box-shadow:var(--sh-blue); position:relative; z-index:20;}
+  .subhead::after{content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:rgba(255,255,255,.10);}
+  .subhead .nm{font-weight:700; font-size:16px; letter-spacing:-.2px;}
+  .subhead .st{font-size:10.5px; color:#c5cdf5; display:flex; align-items:center; gap:6px; margin-top:2px; font-weight:500;}
+  .onpip{width:7px; height:7px; border-radius:50%; background:#7CF0A8; box-shadow:0 0 0 3px rgba(124,240,168,.3);}
+  .jobcard{margin:13px 14px 2px; background:#fff; border:1px solid var(--hairline);
+    border-radius:18px; padding:12px 14px; display:flex; gap:12px; align-items:center; box-shadow:var(--sh-1); flex:0 0 auto;}
+  .jobcard .ji{width:38px; height:38px; border-radius:13px; background:var(--grad-blue); color:#fff;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto; box-shadow:var(--sh-blue);}
+  .jobcard .jl1{font-size:12.5px; font-weight:700; color:var(--ink-soft); letter-spacing:-.2px;}
+  .jobcard .jl2{font-size:11px; color:var(--grey2); margin-top:2px; font-weight:500;}
+  .jobcard .jchip{margin-left:auto; font-size:9.5px; font-weight:700; color:var(--green2); background:#e7f3ea; padding:5px 10px; border-radius:20px; flex:0 0 auto; display:flex; align-items:center; gap:4px;}
+  .thread{flex:1 1 auto; overflow-y:auto; padding:13px 14px 16px; display:flex; flex-direction:column; gap:3px;
+    background:var(--grad-surface);}
+  .thread::-webkit-scrollbar{width:0;}
+  .day{align-self:center; font-size:10px; font-weight:700; color:var(--grey2); background:rgba(255,255,255,.9);
+    padding:5px 13px; border-radius:20px; box-shadow:var(--sh-1); margin:10px 0 6px; letter-spacing:.2px;}
+  .bub{max-width:80%; padding:9px 13px; font-size:13px; line-height:1.44; border-radius:21px; margin-top:2px; box-shadow:var(--sh-1); font-weight:500;}
+  .recv{align-self:flex-start; background:#fff; color:var(--rich); border-bottom-left-radius:7px;}
+  .sent{align-self:flex-end; background:var(--grad-blue); color:#fff; border-bottom-right-radius:7px; box-shadow:var(--sh-blue); font-weight:500;}
+  .meta{font-size:9.5px; color:#9aa7b6; align-self:flex-end; margin:1px 5px 5px; display:flex; gap:4px; align-items:center; font-weight:600;}
+  .meta.recv{align-self:flex-start;}
+  .tick{color:var(--green2); display:inline-flex; vertical-align:middle;}
+  .typing{align-self:flex-start; background:#fff; border-radius:21px; border-bottom-left-radius:7px; padding:12px 15px;
+    display:flex; gap:4px; box-shadow:var(--sh-1); margin-top:4px;}
+  .typing i{width:7px; height:7px; border-radius:50%; background:#b8c2d0; animation:bounce 1.2s infinite;}
+  .typing i:nth-child(2){animation-delay:.18s;} .typing i:nth-child(3){animation-delay:.36s;}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.5} 30%{transform:translateY(-5px);opacity:1}}
+  .inputbar{flex:0 0 auto; display:flex; align-items:center; gap:9px; padding:11px 12px 13px; background:#fff; border-top:1px solid var(--hairline);}
+  .inputbar .ic{width:40px; height:40px; border-radius:14px; background:var(--grey240); display:flex; align-items:center; justify-content:center; color:var(--grey2); flex:0 0 auto;}
+  .inputbar .field{flex:1; background:var(--grey240); border-radius:22px; padding:11px 16px; font-size:12.5px; color:#90a0b3; font-weight:500;}
+  .send{width:44px; height:44px; border-radius:50%; background:var(--grad-blue); color:#fff; display:flex; align-items:center; justify-content:center; flex:0 0 auto; box-shadow:var(--sh-blue);}
+  /* empty / provider card */
+  .center-body{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:26px; gap:12px;
+    background:var(--grad-surface);}
+  .pcard{background:#fff; border:1px solid var(--hairline); border-radius:24px; padding:24px 26px; display:flex; flex-direction:column;
+    align-items:center; gap:8px; width:84%; box-shadow:var(--sh-2);}
+  .pcard .pname{font-weight:800; font-size:17px; letter-spacing:-.3px; margin-top:4px;}
+  .pcard .pmeta{font-size:11.5px; color:var(--grey2); font-weight:600; display:flex; align-items:center; gap:5px;}
+  .sayhi{font-size:13px; color:var(--grey2); margin-top:8px; font-weight:600;}
+  .chips{display:flex; gap:9px; flex-wrap:wrap; justify-content:center; margin-top:6px;}
+  .chip{background:#fff; border:1.5px solid #d4d8ff; color:var(--blue2); border-radius:22px; padding:10px 17px; font-size:12px; font-weight:700; box-shadow:var(--sh-1); transition:transform .12s;}
+  .chip:hover{transform:translateY(-2px);}
+  .empty-ic{width:84px; height:84px; border-radius:28px; background:var(--grad-blue); display:flex; align-items:center; justify-content:center; color:#fff; box-shadow:var(--sh-blue); margin-bottom:6px;}
+  .empty-h{font-weight:800; font-size:18px; letter-spacing:-.3px;}
+  .empty-p{font-size:12.5px; color:var(--grey2); max-width:220px; line-height:1.55; font-weight:500;}
+  .cta-btn{margin-top:14px; background:var(--grad-blue); color:#fff; font-weight:700; font-size:13px; padding:13px 26px; border-radius:17px; box-shadow:var(--sh-blue); display:flex; align-items:center; gap:8px;}
+  /* skeleton */
+  .sk{background:linear-gradient(90deg,#ebeef2 25%,#f7f9fb 50%,#ebeef2 75%); background-size:200% 100%; animation:sh 1.4s infinite; border-radius:7px;}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .skrow{display:flex; gap:13px; padding:15px 16px; align-items:center; margin:3px 11px;}
+  /* attachments */
+  .imgbub{align-self:flex-end; max-width:72%; border-radius:21px; border-bottom-right-radius:7px; overflow:hidden; background:var(--grad-blue); padding:4px; box-shadow:var(--sh-blue); margin-top:3px;}
+  .imgbub .ph{height:122px; border-radius:17px; background:linear-gradient(135deg,#8ea0d6,#3f4fb0); display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.9);}
+  .filebub{align-self:flex-start; display:flex; gap:12px; align-items:center; background:#fff; border-radius:21px; border-bottom-left-radius:7px; padding:11px 13px; max-width:80%; box-shadow:var(--sh-1); margin-top:3px;}
+  .filebub .fi{width:40px; height:40px; border-radius:13px; background:var(--grad-blue); color:#fff; display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
+  .filebub .fn{font-size:12.5px; font-weight:700;}
+  .filebub .fs{font-size:10.5px; color:var(--grey2); margin-top:1px; font-weight:600;}
+  .failed{align-self:flex-end; display:flex; align-items:center; gap:6px; font-size:10px; font-weight:700; color:var(--red2); margin:2px 5px 5px;}
+  .retry{text-decoration:underline; cursor:pointer;}
+  .sheet{align-self:stretch; margin:8px 4px 0; background:#fff; border-radius:22px; padding:10px; box-shadow:var(--sh-2); display:flex; justify-content:space-around;}
+  .sheet .opt{display:flex; flex-direction:column; align-items:center; gap:7px; font-size:11px; font-weight:700; color:var(--ink-soft); padding:8px 12px;}
+  .sheet .oi{width:50px; height:50px; border-radius:17px; display:flex; align-items:center; justify-content:center; color:#fff;}
+  .note{max-width:1060px; margin:8px auto 0; font-size:12px; color:var(--grey2); text-align:center; line-height:1.6; font-weight:500;}
+</style>
+</head>
+<body>
+  <h1 class="page">Job Done — Chatroom UI</h1>
+  <p class="sub">Premium 2026 pass · flat vector icons · Montserrat · JD&nbsp;Blue&nbsp;2 gradient system</p>
+
+  <div class="legend">
+    <span class="sw"><span class="dot" style="background:#040ABE"></span>JD Blue 2 · primary</span>
+    <span class="sw"><span class="dot" style="background:#DCE3EA"></span>JD Grey 1 · lines</span>
+    <span class="sw"><span class="dot" style="background:#F0F2F3"></span>JD Grey 2 40% · received</span>
+    <span class="sw"><span class="dot" style="background:#4C657E"></span>JD Grey 2 · secondary</span>
+    <span class="sw"><span class="dot" style="background:#528D5B"></span>Verified Green 2 · ticks</span>
+    <span class="sw"><span class="dot" style="background:#0A0A0A"></span>Rich Black · text</span>
+  </div>
+
+  <div class="rail" id="rail"></div>
+  <p class="note">All icons are flat, single-stroke vectors (24px grid) — production-ready as SVG for Figma. Gradients derive from the flat JD&nbsp;Blue&nbsp;2 #040ABE paint style.</p>
+
+<script>
+/* ---- Flat vector icon set (1.8px stroke, 24px grid) ---- */
+function svg(p, o){o=o||{};const s=o.size||22, c=o.color||'currentColor', w=o.w||1.8, f=o.fill||'none';
+  return `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;}
+const IC = {
+  back:p=>svg('<path d="M15 5l-7 7 7 7"/>',p),
+  edit:p=>svg('<path d="M4 20h4l10-10a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/>',p),
+  phone:p=>svg('<path d="M6 3h3l1.5 5-2 1.5a12 12 0 0 0 6 6l1.5-2 5 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.2 2 2 0 0 1 6 3z"/>',p),
+  search:p=>svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-3.6-3.6"/>',p),
+  star:p=>svg('<path d="M12 3.5l2.6 5.5 6 .6-4.5 4 1.3 5.9L12 16.8 6.6 19.5l1.3-5.9-4.5-4 6-.6z"/>',p),
+  user:p=>svg('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.7 3.1-6 7-6s7 2.3 7 6"/>',p),
+  chat:p=>svg('<path d="M5 5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4 3.5V16H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',p),
+  clip:p=>svg('<path d="M20 11l-8.5 8.5a4.5 4.5 0 0 1-6.4-6.4L13 5a3 3 0 0 1 4.3 4.2l-8.2 8.2a1.5 1.5 0 0 1-2.2-2.1L14 8"/>',p),
+  cam:p=>svg('<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/>',p),
+  send:p=>svg('<path d="M4.5 12L20 4l-4.5 16-3.5-6-6-1.5z"/><path d="M12 13l3.5-3.5"/>',p),
+  wrench:p=>svg('<path d="M15 3a5 5 0 0 0-5.5 6.6L3 16v3h3l6.4-6.5A5 5 0 1 0 15 3z"/><path d="M14.5 8.5h.01"/>',p),
+  check2:(p)=>{p=p||{};const c=p.color||'currentColor';return `<svg class="i" width="${p.size||13}" height="${p.size||13}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l4 4 8-9"/><path d="M10 16l1 1 8-9"/></svg>`;},
+  check1:(p)=>{p=p||{};const c=p.color||'currentColor';return `<svg class="i" width="${p.size||12}" height="${p.size||12}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5 11-12"/></svg>`;},
+  calendar:p=>svg('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/>',p),
+  doc:p=>svg('<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/>',p),
+  image:p=>svg('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4 4 3 3-2.5 4 3.5"/>',p),
+  alert:p=>svg('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',p),
+  bubbles:p=>svg('<path d="M4 6h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3 3v-3H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M9 5.5V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-.5"/>',p),
+  arrow:p=>svg('<path d="M5 12h13M13 6l6 6-6 6"/>',p),
+  signal:p=>`<svg class="i" width="16" height="12" viewBox="0 0 18 14" fill="currentColor"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="8" rx="1"/><rect x="10" y="3" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="14" rx="1" opacity=".4"/></svg>`,
+  battery:p=>svg('<rect x="2" y="7" width="17" height="10" rx="2.5"/><rect x="4" y="9" width="11" height="6" rx="1" fill="currentColor" stroke="none"/><path d="M21 10v4"/>',{size:18,w:1.6}),
+};
+
+function tabbar(active, unread){
+  function t(key,icon,label){
+    const a = active===key?' active':'';
+    const col = active===key?'#040ABE':'#9aa7b6';
+    const pill = active===key?'<span class="pill"></span>':'';
+    const b = (key==='chat'&&unread)?`<span class="tbadge">${unread}</span>`:'';
+    return `<div class="tab${a}">${pill}${b}${icon({size:22,color:col})}<span>${label}</span></div>`;
+  }
+  return `<div class="tabwrap"><div class="tabbar">
+    ${t('search',IC.search,'Search')}${t('star',IC.star,'Favourites')}${t('user',IC.user,'Account')}${t('chat',IC.chat,'Chat')}
+  </div></div>`;
+}
+function statusbar(){return `<div class="statusbar"><span>9:41</span><span class="r">${IC.signal()} ${IC.battery({color:'#0a0a0a'})}</span></div>`;}
+function av(initials,bg,opts){opts=opts||{};return `<div class="avatar${opts.on?' av-on':''}${opts.ring?' av-ring':''}" style="background:${bg}">${initials}</div>`;}
+function ttick(){return `<span class="tick">${IC.check2({color:'#528D5B',size:13})}</span>`;}
+function stars(n){let s='';for(let i=0;i<n;i++)s+=IC.star({size:11,color:'#FFC107',fill:'#FFC107',w:1});return `<span class="stars">${s}</span>`;}
+
+const G = {blue:'linear-gradient(135deg,#2A30E6,#040ABE)', purple:'linear-gradient(135deg,#9B4DE0,#7A28CB)', orange:'linear-gradient(135deg,#F08A4B,#AB2E00)', slate:'linear-gradient(135deg,#6E8298,#4C657E)'};
+const screens = [];
+
+/* S1 */
+screens.push({cap:'S1 · Conversations List', html:
+  statusbar()+
+  `<div class="hdr center"><span class="ttl">Messages</span><span class="hb right">${IC.edit({size:19,color:'#fff'})}</span></div>`+
+  `<div class="scroll">
+    <div class="searchpill">${IC.search({size:17,color:'#90a0b3'})} Search conversations</div>
+    <div class="seclabel">Active chats</div>
+    <div class="list">
+    <div class="row unread"><span class="udot"></span>${av('JT',G.blue,{on:true})}<div class="body">
+      <div class="name"><span>Joshua Thorpe</span><span class="t">10:32 AM</span></div>
+      <div class="job">Leaking Pipe Fix</div>
+      <div class="prev">Sounds good, see you at 10am!</div></div>
+      <div class="right"><span class="badge">2</span></div></div>
+    <div class="row">${av('JK',G.purple)}<div class="body">
+      <div class="name"><span>Jake Kalny</span><span class="t">Yesterday</span></div>
+      <div class="job">Electrical Repair</div>
+      <div class="prev">Thanks, job confirmed!</div></div></div>
+    <div class="row unread"><span class="udot"></span>${av('RB',G.orange)}<div class="body">
+      <div class="name"><span>Rahman Bramantya</span><span class="t">Mon</span></div>
+      <div class="job">Carpentry Work</div>
+      <div class="prev">Can we reschedule to Friday?</div></div>
+      <div class="right"><span class="badge">1</span></div></div>
+    </div>
+    <div class="seclabel">Completed jobs</div>
+    <div class="list">
+    <div class="row completed">${av('AC',G.slate)}<div class="body">
+      <div class="name"><span>ABC Constructions</span><span class="t">12 May</span></div>
+      <div class="job">Renovation Project</div>
+      <div class="prev">${stars(5)} Great work! Left you a review</div></div></div>
+    </div>
+  </div>`+
+  tabbar('chat',3)
+});
+
+/* S2 */
+screens.push({cap:'S2 · Chat Conversation', html:
+  statusbar()+
+  `<div class="subhead"><span class="hb">${IC.back({size:20,color:'#fff'})}</span>${av('JT','linear-gradient(135deg,#2c5fd6,#1736a8)',{ring:true})}
+    <div style="flex:1"><div class="nm">Joshua Thorpe</div>
+    <div class="st"><span class="onpip"></span> Online · Leaking Pipe Fix</div></div>
+    <span class="hb">${IC.phone({size:18,color:'#fff'})}</span></div>`+
+  `<div class="jobcard"><div class="ji">${IC.wrench({size:18,color:'#fff'})}</div>
+    <div><div class="jl1">Leaking Pipe Fix · 123 Main St</div>
+    <div class="jl2">Quoted $150 · Tue 10:00 AM</div></div>
+    <span class="jchip">${IC.calendar({size:12,color:'#528D5B'})} Scheduled</span></div>`+
+  `<div class="thread">
+    <div class="day">Yesterday</div>
+    <div class="bub recv">Hi, are you available Tuesday for a leaking pipe job?</div>
+    <div class="meta recv">9:10 AM</div>
+    <div class="bub sent">Yes! Tuesday works. What time?</div>
+    <div class="meta">9:12 AM ${ttick()}</div>
+    <div class="bub recv">How about 10am?</div>
+    <div class="bub recv">Address: 123 Main St, Sydney.</div>
+    <div class="meta recv">9:14 AM</div>
+    <div class="day">Today</div>
+    <div class="bub recv">Just confirming tomorrow at 10am</div>
+    <div class="bub sent">Confirmed! See you at 10am</div>
+    <div class="meta">9:41 AM ${ttick()}</div>
+    <div class="typing"><i></i><i></i><i></i></div>
+  </div>`+
+  `<div class="inputbar"><span class="ic">${IC.clip({size:19,color:'#4C657E'})}</span><div class="field">Type a message…</div><span class="ic">${IC.cam({size:19,color:'#4C657E'})}</span><div class="send">${IC.send({size:19,color:'#fff'})}</div></div>`
+});
+
+/* S3 */
+screens.push({cap:'S3 · New Chat (Empty State)', html:
+  statusbar()+
+  `<div class="subhead"><span class="hb">${IC.back({size:20,color:'#fff'})}</span>${av('JK','linear-gradient(135deg,#2c5fd6,#1736a8)',{ring:true})}
+    <div style="flex:1"><div class="nm">JKays Fab</div>
+    <div class="st">Plumber · Typically replies quickly</div></div>
+    <span class="hb">${IC.phone({size:18,color:'#fff'})}</span></div>`+
+  `<div class="center-body">
+    <div class="pcard">${av('JK',G.blue,{ring:true})}<div class="pname">JKays Fabrication</div>
+      <div class="pmeta">Plumber ${IC.star({size:12,color:'#FFC107',fill:'#FFC107',w:1})} 4.9 · 47 jobs</div></div>
+    <div class="sayhi">Say hi to start the conversation</div>
+    <div class="chips"><span class="chip">Hi, I need a welder</span><span class="chip">Are you available?</span></div>
+  </div>`+
+  `<div class="inputbar"><span class="ic">${IC.clip({size:19,color:'#4C657E'})}</span><div class="field">Type a message…</div><span class="ic">${IC.cam({size:19,color:'#4C657E'})}</span><div class="send">${IC.send({size:19,color:'#fff'})}</div></div>`
+});
+
+/* S4 */
+screens.push({cap:'S4 · Conversations — Empty', html:
+  statusbar()+
+  `<div class="hdr center"><span class="ttl">Messages</span><span class="hb right">${IC.edit({size:19,color:'#fff'})}</span></div>`+
+  `<div class="center-body">
+    <div class="empty-ic">${IC.bubbles({size:38,color:'#fff'})}</div>
+    <div class="empty-h">No messages yet</div>
+    <div class="empty-p">Your conversations with providers and customers will appear here.</div>
+    <div class="cta-btn">Browse providers ${IC.arrow({size:16,color:'#fff'})}</div>
+  </div>`+
+  tabbar('chat',0)
+});
+
+/* S5 */
+let skrows='';
+for(let i=0;i<6;i++){skrows+=`<div class="skrow"><div class="sk" style="width:40px;height:40px;border-radius:50%"></div>
+  <div style="flex:1"><div class="sk" style="width:50%;height:12px;margin-bottom:8px"></div>
+  <div class="sk" style="width:34%;height:9px;margin-bottom:7px"></div>
+  <div class="sk" style="width:80%;height:9px"></div></div></div>`;}
+screens.push({cap:'S5 · Loading / Skeleton', html:
+  statusbar()+
+  `<div class="hdr center"><span class="ttl">Messages</span><span class="hb right">${IC.edit({size:19,color:'#fff'})}</span></div>`+
+  `<div class="scroll" style="padding-top:8px">${skrows}</div>`+
+  tabbar('chat',0)
+});
+
+/* S6 */
+screens.push({cap:'S6 · Attachment & States', html:
+  statusbar()+
+  `<div class="subhead"><span class="hb">${IC.back({size:20,color:'#fff'})}</span>${av('JT','linear-gradient(135deg,#2c5fd6,#1736a8)',{on:true,ring:true})}
+    <div style="flex:1"><div class="nm">Joshua Thorpe</div>
+    <div class="st"><span class="onpip"></span> Online · Leaking Pipe Fix</div></div>
+    <span class="hb">${IC.phone({size:18,color:'#fff'})}</span></div>`+
+  `<div class="thread">
+    <div class="filebub"><div class="fi">${IC.doc({size:19,color:'#fff'})}</div><div><div class="fn">quote_pipe-fix.pdf</div><div class="fs">128 KB · PDF</div></div></div>
+    <div class="imgbub"><div class="ph">${IC.image({size:30,color:'rgba(255,255,255,.9)'})}</div></div>
+    <div class="meta">9:38 AM ${ttick()}</div>
+    <div class="bub sent">On my way now</div>
+    <div class="meta">9:40 AM ${ttick()}</div>
+    <div class="bub sent" style="opacity:.6">Running 5 min late</div>
+    <div class="failed">${IC.alert({size:13,color:'#CB0000'})} Not delivered · <span class="retry">Retry</span></div>
+    <div class="sheet">
+      <div class="opt"><div class="oi" style="background:var(--grad-blue)">${IC.cam({size:21,color:'#fff'})}</div>Camera</div>
+      <div class="opt"><div class="oi" style="background:linear-gradient(135deg,#9B4DE0,#7A28CB)">${IC.image({size:21,color:'#fff'})}</div>Photos</div>
+      <div class="opt"><div class="oi" style="background:linear-gradient(135deg,#6E8298,#4C657E)">${IC.doc({size:21,color:'#fff'})}</div>File</div>
+    </div>
+  </div>`+
+  `<div class="inputbar"><span class="ic" style="background:var(--grad-blue);color:#fff">${IC.clip({size:19,color:'#fff'})}</span><div class="field">Type a message…</div><span class="ic">${IC.cam({size:19,color:'#4C657E'})}</span><div class="send">${IC.send({size:19,color:'#fff'})}</div></div>`
+});
+
+const rail = document.getElementById('rail');
+screens.forEach(s=>{
+  const col=document.createElement('div'); col.className='col';
+  col.innerHTML=`<div class="cap">${s.cap}</div><div class="phone">${s.html}</div>`;
+  rail.appendChild(col);
+});
+</script>
+</body>
+</html>
